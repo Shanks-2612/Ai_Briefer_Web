@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daily AI Briefer | Smart Topic Insights</title>
+  <meta name="description" content="Generate instant, structured, and beautiful daily briefings on any topic powered by Gemini AI.">
+  
+  <!-- Import Premium Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-dark: #030712;
+      --bg-card: rgba(17, 24, 39, 0.7);
+      --bg-card-hover: rgba(31, 41, 55, 0.85);
+      --text-primary: #f9fafb;
+      --text-secondary: #9ca3af;
+      --text-muted: #6b7280;
+      
+      /* Vibrant Glow Palette */
+      --cyan: #06b6d4;
+      --cyan-glow: rgba(6, 182, 212, 0.15);
+      --indigo: #6366f1;
+      --indigo-glow: rgba(99, 102, 241, 0.15);
+      --purple: #a855f7;
+      --purple-glow: rgba(168, 85, 247, 0.15);
+      --emerald: #10b981;
+      --emerald-glow: rgba(16, 185, 129, 0.15);
+      --rose: #f43f5e;
+      
+      --font-outfit: 'Outfit', 'Inter', sans-serif;
+      --font-inter: 'Inter', sans-serif;
+      
+      --border-color: rgba(255, 255, 255, 0.08);
+      --border-focus: rgba(99, 102, 241, 0.5);
+      
+      --shadow-lg: 0 10px 25px -5px rgba(0, 0, 0, 0.3), 0 8px 10px -6px rgba(0, 0, 0, 0.3);
+      --shadow-glow: 0 0 20px rgba(99, 102, 241, 0.2);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      background-image: 
+        radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.1) 0px, transparent 50%),
+        radial-gradient(at 100% 100%, rgba(6, 182, 212, 0.1) 0px, transparent 50%),
+        radial-gradient(at 50% 50%, rgba(168, 85, 247, 0.05) 0px, transparent 50%);
+      background-attachment: fixed;
+      color: var(--text-primary);
+      font-family: var(--font-inter);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 2rem 1rem;
+      overflow-x: hidden;
+    }
+
+    /* Core container */
+    .app-container {
+      width: 100%;
+      max-width: 800px;
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+    }
+
+    /* Header styling */
+    header {
+      text-align: center;
+      margin-bottom: 0.5rem;
+      animation: fadeInDown 0.8s ease-out;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .brand-logo {
+      width: 42px;
+      height: 42px;
+      background: linear-gradient(135deg, var(--cyan), var(--indigo));
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 15px rgba(99, 102, 241, 0.4);
+    }
+
+    .brand-logo svg {
+      width: 24px;
+      height: 24px;
+      fill: #fff;
+    }
+
+    header h1 {
+      font-family: var(--font-outfit);
+      font-size: 2.5rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      background: linear-gradient(135deg, #ffffff 40%, #c084fc 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    header p {
+      color: var(--text-secondary);
+      font-size: 1.05rem;
+      margin-top: 0.25rem;
+      font-weight: 400;
+    }
+
+    /* Glassmorphism Input Card */
+    .search-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      padding: 1.5rem;
+      box-shadow: var(--shadow-lg);
+      transition: all 0.3s ease;
+      animation: fadeInUp 0.8s ease-out;
+    }
+
+    .search-card:hover {
+      border-color: rgba(255, 255, 255, 0.12);
+    }
+
+    .input-group {
+      display: flex;
+      gap: 0.75rem;
+      flex-direction: column;
+    }
+
+    @media (min-width: 600px) {
+      .input-group {
+        flex-direction: row;
+      }
+    }
+
+    .input-wrapper {
+      position: relative;
+      flex-grow: 1;
+    }
+
+    .input-icon {
+      position: absolute;
+      left: 1.25rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      pointer-events: none;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 1rem 1rem 1rem 3rem;
+      background: rgba(10, 15, 30, 0.6);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      color: var(--text-primary);
+      font-family: var(--font-inter);
+      font-size: 1rem;
+      outline: none;
+      transition: all 0.3s ease;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--border-focus);
+      background: rgba(10, 15, 30, 0.9);
+      box-shadow: 0 0 12px rgba(99, 102, 241, 0.2);
+    }
+
+    input[type="text"]::placeholder {
+      color: var(--text-muted);
+    }
+
+    /* Interactive button with glow effects */
+    button.btn-generate {
+      background: linear-gradient(135deg, var(--indigo) 0%, var(--cyan) 100%);
+      border: none;
+      border-radius: 12px;
+      color: #fff;
+      font-family: var(--font-outfit);
+      font-size: 1rem;
+      font-weight: 600;
+      padding: 1rem 1.75rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+      position: relative;
+      overflow: hidden;
+    }
+
+    button.btn-generate::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, 0.2),
+        transparent
+      );
+      transition: 0.5s;
+    }
+
+    button.btn-generate:hover::before {
+      left: 100%;
+    }
+
+    button.btn-generate:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(99, 102, 241, 0.5);
+    }
+
+    button.btn-generate:active {
+      transform: translateY(0);
+    }
+
+    button.btn-generate:disabled {
+      background: #374151;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    /* Suggestions bar */
+    .suggestions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 1rem;
+      align-items: center;
+    }
+
+    .suggestions-label {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-right: 0.25rem;
+    }
+
+    .suggestion-chip {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-color);
+      border-radius: 30px;
+      padding: 0.35rem 0.85rem;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .suggestion-chip:hover {
+      background: rgba(99, 102, 241, 0.15);
+      color: var(--text-primary);
+      border-color: rgba(99, 102, 241, 0.4);
+    }
+
+    /* Animated AI Loading State */
+    .loading-card {
+      display: none;
+      background: var(--bg-card);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      padding: 3rem 2rem;
+      text-align: center;
+      box-shadow: var(--shadow-lg);
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1.5rem;
+    }
+
+    .ai-spinner-container {
+      position: relative;
+      width: 80px;
+      height: 80px;
+    }
+
+    .ai-core {
+      position: absolute;
+      top: 15px;
+      left: 15px;
+      width: 50px;
+      height: 50px;
+      background: radial-gradient(circle, var(--indigo) 0%, transparent 70%);
+      border-radius: 50%;
+      animation: pulseCore 2s infinite ease-in-out;
+    }
+
+    .ai-ring {
+      box-sizing: border-box;
+      position: absolute;
+      width: 80px;
+      height: 80px;
+      border: 3px solid transparent;
+      border-top-color: var(--cyan);
+      border-bottom-color: var(--purple);
+      border-radius: 50%;
+      animation: spinRing 1.5s infinite linear;
+    }
+
+    .ai-ring-inner {
+      box-sizing: border-box;
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      width: 60px;
+      height: 60px;
+      border: 2px solid transparent;
+      border-left-color: var(--indigo);
+      border-right-color: var(--cyan);
+      border-radius: 50%;
+      animation: spinRingInverse 2s infinite linear;
+    }
+
+    .loading-text {
+      font-family: var(--font-outfit);
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      letter-spacing: 0.05em;
+    }
+
+    .loading-subtext {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      max-width: 320px;
+      animation: blinkText 2s infinite ease-in-out;
+    }
+
+    /* Result Card Styling */
+    .result-card {
+      display: none;
+      background: var(--bg-card);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-color);
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: var(--shadow-lg), var(--shadow-glow);
+      transition: all 0.3s ease;
+      animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* Glow bar at top of result card */
+    .result-header-accent {
+      height: 6px;
+      background: linear-gradient(90deg, var(--cyan), var(--indigo), var(--purple));
+    }
+
+    .result-content {
+      padding: 2.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+    }
+
+    /* Result Header */
+    .briefing-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 1.25rem;
+    }
+
+    .meta-tag {
+      background: var(--indigo-glow);
+      border: 1px solid rgba(99, 102, 241, 0.3);
+      color: #a5b4fc;
+      font-family: var(--font-outfit);
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      padding: 0.35rem 0.75rem;
+      border-radius: 20px;
+    }
+
+    .meta-date {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .briefing-title {
+      font-family: var(--font-outfit);
+      font-size: 1.85rem;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.3;
+      margin-top: 0.5rem;
+    }
+
+    /* Updates Section */
+    .section-title {
+      font-family: var(--font-outfit);
+      font-size: 1.1rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .section-title svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .updates-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .update-item {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 1.15rem;
+      display: flex;
+      gap: 1rem;
+      align-items: flex-start;
+      transition: all 0.2s ease;
+    }
+
+    .update-item:hover {
+      background: rgba(255, 255, 255, 0.04);
+      transform: translateX(4px);
+      border-color: rgba(255, 255, 255, 0.15);
+    }
+
+    .update-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--cyan-glow);
+      border: 1px solid rgba(6, 182, 212, 0.3);
+      color: var(--cyan);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .update-text {
+      font-size: 0.95rem;
+      line-height: 1.5;
+      color: var(--text-primary);
+    }
+
+    /* Insight Block */
+    .insight-card {
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.08) 0%, rgba(99, 102, 241, 0.08) 100%);
+      border: 1px solid rgba(168, 85, 247, 0.25);
+      border-radius: 16px;
+      padding: 1.5rem;
+      display: flex;
+      gap: 1rem;
+      align-items: flex-start;
+      position: relative;
+    }
+
+    .insight-card::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 4px;
+      height: 100%;
+      background: var(--purple);
+      border-top-left-radius: 16px;
+      border-bottom-left-radius: 16px;
+    }
+
+    .insight-icon {
+      background: var(--purple-glow);
+      border: 1px solid rgba(168, 85, 247, 0.3);
+      color: var(--purple);
+      padding: 0.5rem;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .insight-icon svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .insight-content h4 {
+      font-family: var(--font-outfit);
+      font-size: 1rem;
+      font-weight: 600;
+      color: #d8b4fe;
+      margin-bottom: 0.25rem;
+    }
+
+    .insight-content p {
+      font-size: 0.95rem;
+      line-height: 1.5;
+      color: #e2e8f0;
+    }
+
+    /* Action Point Box */
+    .action-card {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.08) 0%, rgba(6, 182, 212, 0.08) 100%);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      border-radius: 16px;
+      padding: 1.5rem;
+      display: flex;
+      gap: 1rem;
+      align-items: flex-start;
+      position: relative;
+    }
+
+    .action-card::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 4px;
+      height: 100%;
+      background: var(--emerald);
+      border-top-left-radius: 16px;
+      border-bottom-left-radius: 16px;
+    }
+
+    .action-icon {
+      background: var(--emerald-glow);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      color: var(--emerald);
+      padding: 0.5rem;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .action-icon svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .action-content h4 {
+      font-family: var(--font-outfit);
+      font-size: 1rem;
+      font-weight: 600;
+      color: #a7f3d0;
+      margin-bottom: 0.25rem;
+    }
+
+    .action-content p {
+      font-size: 0.95rem;
+      line-height: 1.5;
+      color: #e2e8f0;
+    }
+
+    /* Error & Warning Cards */
+    .alert-banner {
+      display: none;
+      background: rgba(244, 63, 94, 0.08);
+      border: 1px solid rgba(244, 63, 94, 0.3);
+      border-radius: 16px;
+      padding: 1.25rem;
+      align-items: flex-start;
+      gap: 1rem;
+      animation: fadeInUp 0.4s ease-out;
+    }
+
+    .alert-banner.warning {
+      background: rgba(245, 158, 11, 0.08);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+
+    .alert-icon {
+      color: var(--rose);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      padding-top: 0.1rem;
+    }
+
+    .alert-banner.warning .alert-icon {
+      color: #f59e0b;
+    }
+
+    .alert-content h4 {
+      font-family: var(--font-outfit);
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #fff;
+      margin-bottom: 0.25rem;
+    }
+
+    .alert-content p {
+      font-size: 0.85rem;
+      line-height: 1.45;
+      color: var(--text-secondary);
+    }
+
+    .alert-content p code {
+      background: rgba(0, 0, 0, 0.3);
+      padding: 0.15rem 0.35rem;
+      border-radius: 4px;
+      font-family: monospace;
+      color: #fca5a5;
+    }
+
+    /* Footer styling */
+    footer {
+      margin-top: auto;
+      padding-top: 3rem;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    footer a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+
+    footer a:hover {
+      color: var(--cyan);
+    }
+
+    /* Animations */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes fadeInDown {
+      from {
+        opacity: 0;
+        transform: translateY(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes spinRing {
+      0% {
+        transform: rotate(0deg);
+      }
+      100% {
+        transform: rotate(360deg);
+      }
+    }
+
+    @keyframes spinRingInverse {
+      0% {
+        transform: rotate(0deg);
+      }
+      100% {
+        transform: rotate(-360deg);
+      }
+    }
+
+    @keyframes pulseCore {
+      0%, 100% {
+        transform: scale(0.9);
+        opacity: 0.5;
+      }
+      50% {
+        transform: scale(1.15);
+        opacity: 0.9;
+      }
+    }
+
+    @keyframes blinkText {
+      0%, 100% {
+        opacity: 0.6;
+      }
+      50% {
+        opacity: 1;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+    
+    <!-- Branding & Header -->
+    <header>
+      <div class="brand">
+        <div class="brand-logo">
+          <!-- Stylized AI brain/briefing logo -->
+          <svg viewBox="0 0 24 24">
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/>
+          </svg>
+        </div>
+        <h1>AI Briefer</h1>
+      </div>
+      <p>Your personalized, daily smart insights generator</p>
+    </header>
+
+    <!-- Error/Warning Banners -->
+    <div id="alertBanner" class="alert-banner">
+      <div class="alert-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="8" x2="12" y2="12"></line>
+          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+      </div>
+      <div class="alert-content">
+        <h4 id="alertTitle">Generation Failed</h4>
+        <p id="alertMessage">Something went wrong. Please check your connection and try again.</p>
+      </div>
+    </div>
+
+    <!-- Search/Topic Card -->
+    <div class="search-card">
+      <form id="briefingForm" onsubmit="generateBriefing(event)">
+        <div class="input-group">
+          <div class="input-wrapper">
+            <div class="input-icon">
+              <!-- Search Icon -->
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+            </div>
+            <input 
+              type="text" 
+              id="topicInput" 
+              placeholder="What topic do you want to get briefed on today?" 
+              required
+              autocomplete="off"
+            >
+          </div>
+          <button type="submit" class="btn-generate" id="submitBtn">
+            <span>Generate Briefing</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </button>
+        </div>
+      </form>
+      
+      <!-- Suggestion Chips -->
+      <div class="suggestions">
+        <span class="suggestions-label">Try:</span>
+        <span class="suggestion-chip" onclick="setTopic('Quantum Computing breakthroughs')">Quantum Computing</span>
+        <span class="suggestion-chip" onclick="setTopic('Remote work productivity tips')">Remote Productivity</span>
+        <span class="suggestion-chip" onclick="setTopic('Global electric vehicle market trends')">EV Market Trends</span>
+        <span class="suggestion-chip" onclick="setTopic('Healthy meal prep for busy weeks')">Healthy Meal Prep</span>
+      </div>
+    </div>
+
+    <!-- Loader -->
+    <div class="loading-card" id="loader">
+      <div class="ai-spinner-container">
+        <div class="ai-core"></div>
+        <div class="ai-ring"></div>
+        <div class="ai-ring-inner"></div>
+      </div>
+      <div class="loading-text">Synthesizing intelligence...</div>
+      <div class="loading-subtext">Scanning sources, distilling knowledge, and formatting your personal briefing.</div>
+    </div>
+
+    <!-- Briefing Output Card -->
+    <div class="result-card" id="resultCard">
+      <div class="result-header-accent"></div>
+      <div class="result-content">
+        
+        <!-- Briefing Title & Date -->
+        <div class="briefing-meta">
+          <span class="meta-tag" id="briefingTopic">Topic Name</span>
+          <span class="meta-date" id="briefingDate">July 6, 2026</span>
+        </div>
+        
+        <h2 class="briefing-title" id="briefingTitle">Briefing Title</h2>
+        
+        <!-- Daily Updates (3) -->
+        <div class="updates-container">
+          <h3 class="section-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 20h9"></path>
+              <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+            </svg>
+            Key Updates
+          </h3>
+          <div class="updates-grid" id="updatesGrid">
+            <!-- Updates inserted dynamically -->
+          </div>
+        </div>
+
+        <!-- 1 Insight -->
+        <div class="insight-card">
+          <div class="insight-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18.36 6.64a9 9 0 1 1-12.73 0"></path>
+              <line x1="12" y1="2" x2="12" y2="12"></line>
+            </svg>
+          </div>
+          <div class="insight-content">
+            <h4>Core Insight</h4>
+            <p id="insightText">Insight description details here...</p>
+          </div>
+        </div>
+
+        <!-- 1 Action Point -->
+        <div class="action-card">
+          <div class="action-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+          </div>
+          <div class="action-content">
+            <h4>Key Action Item</h4>
+            <p id="actionText">Actionable next step details here...</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+  <footer>
+    <p>Powered by Gemini AI • Open Source Project</p>
+    <p style="margin-top: 0.25rem;"><a href="#" id="resetEnvLink" style="font-size: 0.75rem;">Need help with API key config?</a></p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
